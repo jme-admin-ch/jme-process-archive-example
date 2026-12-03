@@ -2,6 +2,7 @@ package ch.admin.bit.jeap.jme.processarchive.test;
 
 import io.restassured.RestAssured;
 import io.restassured.builder.RequestSpecBuilder;
+import io.restassured.common.mapper.TypeRef;
 import io.restassured.filter.log.ResponseLoggingFilter;
 import io.restassured.http.ContentType;
 import io.restassured.path.json.JsonPath;
@@ -21,6 +22,7 @@ import java.util.stream.Collectors;
 import static io.restassured.RestAssured.given;
 import static io.restassured.config.EncoderConfig.encoderConfig;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.awaitility.Awaitility.waitAtMost;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -41,6 +43,36 @@ class AfterDeploymentSmokeTestIT {
     private String deployPlatform;
 
     private String authServerUrl;
+
+    /**
+     * At startup, the PAS reports all archive types known to the instance to the artifact archived listeners
+     * ({@code ArtifactArchivedListener.archivedArtifactTypesDeclared}), before any message is consumed and regardless
+     * of the feature flags in messages.json. The ExampleArtifactArchivedListener exposes the reported archive types:
+     * the Avro archive types registered by the JmeArchiveTypeProvider and the archive type JsonExample defined in
+     * application.yml.
+     */
+    @Test
+    void declaredArchivedArtifactTypes() {
+        String accessToken = retrieveAccessToken();
+
+        List<Map<String, Object>> declaredTypes = given().spec(archiveServiceRequest).auth().oauth2(accessToken)
+                .when().get("/process-archive/api/example-archived-artifact-types")
+                .then().statusCode(200)
+                .extract().as(new TypeRef<>() {
+                });
+
+        assertThat(declaredTypes)
+                .extracting(type -> type.get("system"), type -> type.get("name"), type -> type.get("version"),
+                        type -> type.get("referenceIdType"))
+                .containsExactlyInAnyOrder(
+                        tuple("JME", "Decree", 1, "ch.admin.bit.jeap.audit.type.JmeDecreeArtifact"),
+                        tuple("JME", "Decree", 2, "ch.admin.bit.jeap.audit.type.JmeDecreeArtifact"),
+                        tuple("JME", "Decree", 3, "ch.admin.bit.jeap.audit.type.JmeDecreeArtifact"),
+                        tuple("JME", "DecreeDocument", 1, "ch.admin.bit.jeap.audit.type.JmeDecreeDocumentArtifact"),
+                        tuple("JME", "DecreeSummary", 1, "ch.admin.bit.jeap.audit.type.JmeDecreeSummaryArtifact"),
+                        tuple("JME", "Diagram", 1, "ch.admin.bit.jeap.audit.type.JmeDiagramArtifact"),
+                        tuple("JME", "JsonExample", 1, "ch.admin.bit.jeap.jme.JsonExampleReferenceId"));
+    }
 
     @Test
     void createBackfillJobAndReadReport() {
@@ -518,7 +550,8 @@ class AfterDeploymentSmokeTestIT {
     }
 
     private String retrieveAccessToken() {
-        // A client must be defined with the role "jme_@searchitem_#read" in the OAuth-Mock-Server on DEV
+        // A client must be defined with the roles "jme_@searchitem_#read", "jme_@backfilljob_#write", "jme_@backfilljob_#read"
+        // and "jme_@archivedartifacttype_#read" in the OAuth-Mock-Server on DEV
         String clientSecret = "secret";
         return RestAssured.given()
                 .config(RestAssured.config().encoderConfig(encoderConfig().encodeContentTypeAs("x-www-form-urlencoded", ContentType.URLENC)))

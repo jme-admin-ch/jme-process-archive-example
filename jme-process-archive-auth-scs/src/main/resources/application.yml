@@ -10,7 +10,7 @@ oauth-mock-data:
     - client-id: "jme-process-archive-it-client"
       client-secret: "{noop}secret"
       context: "SYS"
-      userroles: ["jme_@searchitem_#read", "jme_@backfilljob_#write", "jme_@backfilljob_#read"]
+      userroles: ["jme_@searchitem_#read", "jme_@backfilljob_#write", "jme_@backfilljob_#read", "jme_@archivedartifacttype_#read"]
       audience:
         - "https://resources.jme.admin.ch/jme/jme-process-archive-service"
 

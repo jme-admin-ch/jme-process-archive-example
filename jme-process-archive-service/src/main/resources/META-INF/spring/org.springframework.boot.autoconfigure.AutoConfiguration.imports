@@ -1,2 +1,3 @@
 ch.admin.bit.jeap.jme.processarchive.service.provider.JmeArchiveTypeProvider
 ch.admin.bit.jeap.jme.processarchive.service.provider.JmeHashProvider
+ch.admin.bit.jeap.jme.processarchive.service.listener.ExampleArtifactArchivedListener

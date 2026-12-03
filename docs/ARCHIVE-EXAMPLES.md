@@ -62,8 +62,40 @@ The example also demonstrates:
 - `JmeArchiveTypeProvider`, which registers the example archive types.
 - `processarchive/indextypes.json`, which configures converters for OpenSearch search items.
 
-After successful archival, the service publishes one `SharedArchivedArtifactVersionCreatedEvent` per artifact. The
-example does not register a custom `ArtifactArchivedListener`.
+After successful archival, the service publishes one `SharedArchivedArtifactVersionCreatedEvent` per artifact and
+notifies the `ExampleArtifactArchivedListener`, which logs the archived artifact.
+
+### Declared archive types
+
+At startup, the PAS reports all archive types known to the instance to the artifact archived listeners
+(`ArtifactArchivedListener.archivedArtifactTypesDeclared`), before any message is consumed. A listener can use this
+to validate the types of the artifacts the instance will archive, e.g. their reference ID types against an external
+registry; an exception thrown by the listener aborts the startup. The archive types are reported regardless of the
+feature flags in `messages.json`.
+
+The `ExampleArtifactArchivedListener` logs the reported archive types (`Declared archived artifact type: ...`) and
+returns them via the REST API of the PAS (role `jme_@archivedartifacttype_#read`):
+
+```shell
+export PAS_ACCESS_TOKEN=$(curl -fsS \
+  --data "grant_type=client_credentials&client_id=jme-process-archive-it-client&client_secret=secret" \
+  http://localhost:8081/jme-process-archive-auth-scs/oauth2/token | jq -r '.access_token')
+
+curl -fsS -H "Authorization: Bearer $PAS_ACCESS_TOKEN" \
+  http://localhost:8080/process-archive/api/example-archived-artifact-types | jq
+```
+
+The example declares seven archive types:
+
+| System | Archive type     | Version | Reference ID type                                      | Registered by            |
+|--------|------------------|---------|--------------------------------------------------------|--------------------------|
+| `JME`  | `Decree`         | 1, 2, 3 | `ch.admin.bit.jeap.audit.type.JmeDecreeArtifact`         | `JmeArchiveTypeProvider` |
+| `JME`  | `DecreeDocument` | 1       | `ch.admin.bit.jeap.audit.type.JmeDecreeDocumentArtifact` | `JmeArchiveTypeProvider` |
+| `JME`  | `DecreeSummary`  | 1       | `ch.admin.bit.jeap.audit.type.JmeDecreeSummaryArtifact`  | `JmeArchiveTypeProvider` |
+| `JME`  | `Diagram`        | 1       | `ch.admin.bit.jeap.audit.type.JmeDiagramArtifact`        | `JmeArchiveTypeProvider` |
+| `JME`  | `JsonExample`    | 1       | `ch.admin.bit.jeap.jme.JsonExampleReferenceId`           | `application.yml`        |
+
+`AfterDeploymentSmokeTestIT.declaredArchivedArtifactTypes` checks this list after a deployment.
 
 ## Create artifacts
 

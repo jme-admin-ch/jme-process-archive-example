@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.45.0] - 2026-12-03
+
+### Added
+- `ExampleArtifactArchivedListener` implements the new startup callback
+  `ArtifactArchivedListener.archivedArtifactTypesDeclared`: it logs the archive types reported by the PAS and exposes
+  them at `GET /process-archive/api/example-archived-artifact-types` (role `jme_@archivedartifacttype_#read`, granted
+  to `jme-process-archive-it-client` in the auth SCS).
+- `AfterDeploymentSmokeTestIT.declaredArchivedArtifactTypes` checks the declared archive types after a deployment.
+- `ProcessArchiveExampleIT.declaredArchivedArtifactTypes` checks the declared archive types end to end against the
+  locally started services, and that the endpoint rejects requests without a token.
+
+### Dependencies
+- **ch.admin.bit.jeap:jeap-process-archive-service**: 24.31.0 → 24.32.0 (minor)
+
 ## [4.44.1] - 2026-12-03
 
 ### Changed
