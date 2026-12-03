@@ -56,6 +56,14 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- jeap-process-archive-service brings jeap-process-archive-reader 9.25.0, which was never published to
+                 Maven Central, so the open-source build cannot resolve it. The reader of the inspection service
+                 is used here as well, until jeap-process-archive-service brings a published one itself. -->
+            <dependency>
+                <groupId>ch.admin.bit.jeap</groupId>
+                <artifactId>jeap-process-archive-reader</artifactId>
+                <version>${jeap-process-archive-reader.version}</version>
+            </dependency>
             <dependency>
                 <groupId>${project.groupId}</groupId>
                 <artifactId>jme-process-archive-events</artifactId>
