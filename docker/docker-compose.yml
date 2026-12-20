@@ -50,7 +50,7 @@ services:
       - rustfs-data:/data
 
   rustfs-volume-permission-helper:
-    image: alpine:3.25.0
+    image: alpine:3.25.1
     volumes:
       - rustfs-data:/data
     command: sh -c "chown -R 10001:10001 /data"
