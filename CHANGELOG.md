@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [12.0.0] - 2026-12-22
+
+### Dependencies
+- **ch.admin.bit.jeap:jeap-process-archive-plugin-api**: 28.3.0 → 29.0.0 (major)
+- **ch.admin.bit.jeap:jeap-process-archive-web**: 28.3.0 → 29.0.0 (major)
+- **ch.admin.bit.jeap:jeap-process-archive-adapter-opensearch**: 28.3.0 → 29.0.0 (major)
+- **ch.admin.bit.jeap:jeap-process-archive-adapter-db**: 28.3.0 → 29.0.0 (major)
+- **ch.admin.bit.jeap:jeap-process-archive-service**: 28.3.0 → 29.0.0 (major)
+- **ch.admin.bit.jeap:jeap-process-archive-reader**: 11.3.0 → 12.0.0 (major)
+- **ch.admin.bit.jeap:jeap-oauth-mock-server**: 13.4.0 → 14.0.0 (major)
+- **ch.admin.bit.jeap.jme:jme-spring-boot-integration-test**: 12.3.0 → 12.4.0 (minor)
+
 ## [11.0.0] - 2026-12-22
 
 ### Dependencies
